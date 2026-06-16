@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #0A0A0C; }
+  ::selection { background: rgba(201,162,75,.3); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  @keyframes noirFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes noirToast { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes noirPulse { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(2.4); opacity: 0; } }
+  @keyframes noirSpin { to { transform: rotate(360deg); } }
+  @keyframes noirShimmer { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+</style>
+</helmet>
+
+<div ref="{{ setRoot }}" style="min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--body),system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'liga' 1;">
+
+  <sc-if value="{{ showCustomerBar }}" hint-placeholder-val="{{ true }}">
+  <header style="position:sticky;top:0;z-index:60;background:var(--bg2);border-bottom:1px solid var(--hair);">
+    <div style="max-width:1280px;margin:0 auto;padding:0 36px;height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px;">
+      <div onClick="{{ goMercado }}" style="cursor:pointer;display:flex;flex-direction:column;line-height:1;">
+        <span style="font-family:var(--display);font-size:27px;font-weight:600;letter-spacing:.28em;color:var(--text);">N<span style="color:var(--gold);">O</span>IR</span>
+        <span style="font-size:8.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);margin-top:5px;">Provisiones selectas</span>
+      </div>
+      <nav style="display:flex;align-items:center;gap:34px;">
+        <button onClick="{{ goMercado }}" style="{{ navMercadoStyle }}">Mercado</button>
+        <button onClick="{{ goPedidos }}" style="{{ navPedidosStyle }}">Mis pedidos</button>
+      </nav>
+      <div style="display:flex;align-items:center;gap:18px;">
+        <div style="display:flex;align-items:center;border:1px solid var(--hair);border-radius:999px;padding:3px;">
+          <button onClick="{{ themeObsidian }}" style="{{ themeObsStyle }}">Obsidiana</button>
+          <button onClick="{{ themeEsmeralda }}" style="{{ themeEsmStyle }}">Esmeralda</button>
+        </div>
+        <button onClick="{{ goCart }}" style="position:relative;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:var(--body);font-size:13px;letter-spacing:.04em;padding:10px 16px;border-radius:999px;cursor:pointer;transition:.25s;" style-hover="border-color:var(--gold);color:var(--gold);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h2l2.5 12.5a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.78L20.5 8H6"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+          Carrito
+          <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}"><span style="background:var(--gold);color:#16130b;font-weight:700;font-size:11px;min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 5px;">{{ cartCount }}</span></sc-if>
+        </button>
+        <button onClick="{{ goCocina }}" style="font-family:var(--body);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);background:transparent;border:none;cursor:pointer;transition:.25s;" style-hover="color:var(--gold);">Operaciones</button>
+      </div>
+    </div>
+  </header>
+  </sc-if>
+
+  <sc-if value="{{ isOps }}" hint-placeholder-val="{{ false }}">
+  <header style="position:sticky;top:0;z-index:60;background:var(--bg2);border-bottom:1px solid var(--hair);">
+    <div style="max-width:1440px;margin:0 auto;padding:0 36px;height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span style="font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:.26em;color:var(--text);">N<span style="color:var(--gold);">O</span>IR</span>
+        <span style="width:1px;height:22px;background:var(--hair);"></span>
+        <span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);">Consola de operaciones</span>
+      </div>
+      <nav style="display:flex;align-items:center;gap:30px;">
+        <button onClick="{{ goCocina }}" style="{{ navCocinaStyle }}">Cocina</button>
+        <button onClick="{{ goRepartos }}" style="{{ navRepartosStyle }}">Repartos</button>
+      </nav>
+      <button onClick="{{ goMercado }}" style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:var(--body);font-size:12px;letter-spacing:.04em;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.25s;" style-hover="border-color:var(--gold);color:var(--gold);">← Volver a la tienda</button>
+    </div>
+  </header>
+  </sc-if>
+
+  <main key="{{ screen }}" style="animation:noirFadeUp .55s cubic-bezier(.2,.7,.2,1) both;">
+
+    <!-- ===================== MERCADO ===================== -->
+    <sc-if value="{{ isMercado }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <section style="position:relative;overflow:hidden;border-bottom:1px solid var(--hair);">
+        <div style="position:absolute;inset:0;background:radial-gradient(80% 120% at 78% -10%, rgba(201,162,75,.13), transparent 55%);"></div>
+        <div style="position:relative;max-width:1280px;margin:0 auto;padding:84px 36px 78px;display:grid;grid-template-columns:1.25fr .9fr;gap:56px;align-items:center;">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:26px;">
+              <span style="width:34px;height:1px;background:var(--gold);"></span>
+              <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);">Entrega en frío · el mismo día</span>
+            </div>
+            <h1 style="font-family:var(--display);font-weight:500;font-size:clamp(46px,5.4vw,78px);line-height:1.02;letter-spacing:-.01em;margin:0 0 24px;color:var(--text);text-wrap:balance;">La despensa de quienes saben<span style="font-style:italic;color:var(--gold);"> comer bien.</span></h1>
+            <p style="font-size:17px;line-height:1.65;color:var(--muted);max-width:490px;margin:0 0 36px;">Caviar del Pacífico, café de subasta, mar del Pacífico y cacao fino de aroma. Seleccionados por nuestros maestros y entregados en frío el mismo día en Bogotá.</p>
+            <div style="display:flex;gap:14px;">
+              <button onClick="{{ scrollGrid }}" style="background:var(--gold);color:#15120a;font-family:var(--body);font-weight:600;font-size:14px;letter-spacing:.03em;border:none;padding:15px 28px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold2);">Explorar el mercado</button>
+              <button onClick="{{ goCocina }}" style="background:transparent;color:var(--text);font-family:var(--body);font-size:14px;letter-spacing:.03em;border:1px solid var(--line);padding:15px 26px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="border-color:var(--gold);color:var(--gold);">Ver la cocina en vivo</button>
+            </div>
+            <div style="display:flex;gap:40px;margin-top:48px;">
+              <div><div style="font-family:var(--display);font-size:34px;color:var(--gold);line-height:1;">120+</div><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:7px;">Productores</div></div>
+              <div><div style="font-family:var(--display);font-size:34px;color:var(--gold);line-height:1;">2 h</div><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:7px;">Ventana de entrega</div></div>
+              <div><div style="font-family:var(--display);font-size:34px;color:var(--gold);line-height:1;">4.98</div><div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:7px;">Valoración media</div></div>
+            </div>
+          </div>
+          <div style="position:relative;aspect-ratio:3/4;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:linear-gradient(155deg,var(--card2),var(--bg2));">
+            <img src="assets/raw-01.png" alt="Caviar de Esturión del Pacífico" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+            <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,7,5,.92) 6%, rgba(8,7,5,.5) 42%, rgba(8,7,5,.1) 72%);"></div>
+            <div style="position:absolute;inset:0;background:radial-gradient(110% 80% at 70% 10%, rgba(201,162,75,.16), transparent 60%);"></div>
+            <div style="position:absolute;top:26px;left:26px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);">Selección del día</div>
+            <div style="position:absolute;left:26px;bottom:30px;right:26px;">
+              <div style="font-family:var(--display);font-size:36px;line-height:1.05;color:var(--text);margin-bottom:10px;">Caviar de Esturión del Pacífico</div>
+              <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">Acuicultura de altura · Pacífico</div>
+              <button onClick="{{ openOscietra }}" style="background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:var(--body);font-size:13px;letter-spacing:.04em;padding:11px 20px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold);color:#15120a;">Descubrir · $ 520.000</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section ref="{{ setGridAnchor }}" style="max-width:1280px;margin:0 auto;padding:56px 36px 96px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:30px;gap:24px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">El mercado</div>
+            <h2 style="font-family:var(--display);font-weight:500;font-size:40px;line-height:1;margin:0;color:var(--text);">Productos seleccionados</h2>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;">
+            <sc-for list="{{ cats }}" as="c" hint-placeholder-count="7">
+              <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:22px;">
+          <sc-for list="{{ products }}" as="p" hint-placeholder-count="9">
+            <div onClick="{{ p.onOpen }}" style="position:relative;cursor:pointer;border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,var(--card2),var(--card));transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s;" style-hover="transform:translateY(-7px);border-color:var(--line);box-shadow:0 28px 64px -34px rgba(0,0,0,.85);">
+              <div style="position:relative;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;padding:18px;">
+                <img src="{{ p.img }}" alt="{{ p.name }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+                <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,7,5,.92) 4%, rgba(8,7,5,.55) 38%, rgba(8,7,5,.12) 70%);"></div>
+                <div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 82% 0%, rgba(201,162,75,.12), transparent 58%);"></div>
+                <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <span style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);">{{ p.cat }}</span>
+                  <span style="font-size:11px;color:var(--faint);text-align:right;max-width:120px;line-height:1.3;">{{ p.origin }}</span>
+                </div>
+                <div style="position:relative;">
+                  <div style="font-family:var(--display);font-size:27px;line-height:1.08;color:var(--text);margin-bottom:14px;text-wrap:balance;">{{ p.name }}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <div style="display:flex;align-items:baseline;gap:6px;"><span style="font-family:var(--display);font-size:23px;color:var(--gold);">{{ p.priceFmt }}</span><span style="font-size:11px;color:var(--faint);">{{ p.unit }}</span></div>
+                    <button onClick="{{ p.onAdd }}" style="background:transparent;border:1px solid var(--line);color:var(--gold);font-family:var(--body);font-size:12px;letter-spacing:.03em;padding:8px 14px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold);color:#15120a;border-color:var(--gold);">Añadir</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ===================== PRODUCTO ===================== -->
+    <sc-if value="{{ isProducto }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:34px 36px 90px;">
+      <button onClick="{{ goMercado }}" style="background:transparent;border:none;color:var(--muted);font-family:var(--body);font-size:13px;letter-spacing:.04em;cursor:pointer;margin-bottom:28px;transition:.2s;" style-hover="color:var(--gold);">← Volver al mercado</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:start;">
+        <div style="position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:linear-gradient(155deg,var(--card2),var(--bg2));position:sticky;top:104px;">
+          <img src="{{ sel.img }}" alt="{{ sel.name }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,7,5,.55) 0%, rgba(8,7,5,.05) 40%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(110% 80% at 72% 6%, rgba(201,162,75,.14), transparent 62%);"></div>
+          <div style="position:absolute;top:28px;left:28px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);background:rgba(8,7,5,.4);padding:4px 10px;border-radius:var(--radius);backdrop-filter:blur(4px);">{{ sel.cat }}</div>
+        </div>
+        <div>
+          <h1 style="font-family:var(--display);font-weight:500;font-size:clamp(40px,4.6vw,58px);line-height:1.02;margin:0 0 14px;color:var(--text);text-wrap:balance;">{{ sel.name }}</h1>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:26px;">{{ sel.origin }}</div>
+          <div style="display:flex;align-items:baseline;gap:9px;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid var(--hair);">
+            <span style="font-family:var(--display);font-size:40px;color:var(--gold);">{{ sel.priceFmt }}</span>
+            <span style="font-size:14px;color:var(--faint);">{{ sel.unit }}</span>
+          </div>
+          <p style="font-size:16px;line-height:1.7;color:var(--muted);margin:0 0 26px;">{{ sel.desc }}</p>
+          <div style="display:flex;gap:10px;padding:16px 18px;border:1px solid var(--hair);border-radius:var(--radius);margin-bottom:32px;background:var(--card);">
+            <span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;padding-top:2px;">Maridaje</span>
+            <span style="font-size:14px;line-height:1.55;color:var(--text);">{{ sel.pairing }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;margin-bottom:34px;">
+            <div style="background:var(--bg);padding:16px 18px;"><div style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;">Origen</div><div style="font-size:14px;color:var(--text);">{{ sel.region }}</div></div>
+            <div style="background:var(--bg);padding:16px 18px;"><div style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;">Formato</div><div style="font-size:14px;color:var(--text);">{{ sel.format }}</div></div>
+            <div style="background:var(--bg);padding:16px 18px;"><div style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;">Conservación</div><div style="font-size:14px;color:var(--text);">{{ sel.keep }}</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;">
+              <button onClick="{{ decQty }}" style="background:transparent;border:none;color:var(--text);font-size:20px;width:46px;height:52px;cursor:pointer;">−</button>
+              <span style="width:42px;text-align:center;font-size:16px;color:var(--text);">{{ qty }}</span>
+              <button onClick="{{ incQty }}" style="background:transparent;border:none;color:var(--text);font-size:20px;width:46px;height:52px;cursor:pointer;">+</button>
+            </div>
+            <button onClick="{{ addSelected }}" style="flex:1;background:var(--gold);color:#15120a;font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:.03em;border:none;height:52px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold2);">Añadir al carrito · {{ selLineFmt }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===================== CARRITO / CHECKOUT ===================== -->
+    <sc-if value="{{ isCarrito }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1180px;margin:0 auto;padding:42px 36px 90px;">
+      <h1 style="font-family:var(--display);font-weight:500;font-size:46px;line-height:1;margin:0 0 36px;color:var(--text);">Tu pedido</h1>
+      <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:1.5fr .9fr;gap:46px;align-items:start;">
+        <div>
+          <sc-for list="{{ cartItems }}" as="it" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:20px;padding:22px 0;border-bottom:1px solid var(--hair);">
+              <div style="position:relative;width:78px;height:96px;flex:none;border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;background:linear-gradient(155deg,var(--card2),var(--card));display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--display);font-size:40px;color:rgba(255,255,255,.10);">{{ it.initial }}</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;">{{ it.cat }}</div>
+                <div style="font-family:var(--display);font-size:22px;color:var(--text);line-height:1.1;">{{ it.name }}</div>
+                <div style="font-size:12px;color:var(--faint);margin-top:4px;">{{ it.priceFmt }} {{ it.unit }}</div>
+              </div>
+              <div style="display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;">
+                <button onClick="{{ it.onDec }}" style="background:transparent;border:none;color:var(--text);font-size:17px;width:38px;height:42px;cursor:pointer;">−</button>
+                <span style="width:34px;text-align:center;font-size:14px;color:var(--text);">{{ it.qty }}</span>
+                <button onClick="{{ it.onInc }}" style="background:transparent;border:none;color:var(--text);font-size:17px;width:38px;height:42px;cursor:pointer;">+</button>
+              </div>
+              <div style="width:96px;text-align:right;font-family:var(--display);font-size:21px;color:var(--text);">{{ it.lineFmt }}</div>
+              <button onClick="{{ it.onRemove }}" style="background:transparent;border:none;color:var(--faint);cursor:pointer;font-size:18px;width:32px;transition:.2s;" style-hover="color:var(--gold);">×</button>
+            </div>
+          </sc-for>
+          <button onClick="{{ goMercado }}" style="background:transparent;border:none;color:var(--muted);font-family:var(--body);font-size:13px;letter-spacing:.04em;cursor:pointer;margin-top:24px;transition:.2s;" style-hover="color:var(--gold);">← Seguir explorando</button>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:var(--radius);padding:28px;background:var(--card);position:sticky;top:104px;">
+          <div style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;">Resumen</div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:13px;"><span>Subtotal</span><span style="color:var(--text);">{{ subtotalFmt }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:13px;"><span>Entrega en frío</span><span style="color:var(--text);">{{ shippingFmt }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--hair);"><span>Estuche de regalo</span><span style="color:var(--gold);">Incluido</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px;"><span style="font-size:15px;color:var(--text);">Total</span><span style="font-family:var(--display);font-size:34px;color:var(--gold);">{{ totalFmt }}</span></div>
+
+          <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;">Franja de entrega · hoy</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;">
+            <sc-for list="{{ slots }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.onClick }}" style="{{ s.style }}">{{ s.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border:1px solid var(--hair);border-radius:var(--radius);margin-bottom:22px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" style="flex:none;margin-top:1px;"><path d="M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            <div><div style="font-size:13px;color:var(--text);">Carrera 11 # 93-45, El Chicó</div><div style="font-size:12px;color:var(--faint);margin-top:3px;">Bogotá · Portería hasta las 22:00</div></div>
+          </div>
+          <button onClick="{{ placeOrder }}" style="width:100%;background:var(--gold);color:#15120a;font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:.03em;border:none;height:54px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold2);">Confirmar pedido</button>
+          <div style="text-align:center;font-size:11px;color:var(--faint);margin-top:14px;letter-spacing:.04em;">Pago seguro · Cancela hasta la preparación</div>
+        </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:90px 0;border:1px solid var(--hair);border-radius:var(--radius);">
+          <div style="font-family:var(--display);font-size:30px;color:var(--text);margin-bottom:12px;">Tu carrito está vacío</div>
+          <p style="color:var(--muted);font-size:15px;margin:0 0 26px;">Aún no has elegido nada de nuestra despensa.</p>
+          <button onClick="{{ goMercado }}" style="background:var(--gold);color:#15120a;font-family:var(--body);font-weight:600;font-size:14px;border:none;padding:14px 26px;border-radius:var(--radius);cursor:pointer;">Explorar el mercado</button>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <!-- ===================== SEGUIMIENTO ===================== -->
+    <sc-if value="{{ isSeguimiento }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1200px;margin:0 auto;padding:40px 36px 90px;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:38px;">
+        <div>
+          <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">Pedido {{ orderId }}</div>
+          <h1 style="font-family:var(--display);font-weight:500;font-size:clamp(38px,4.4vw,56px);line-height:1.02;margin:0;color:var(--text);">{{ stageHeadline }}</h1>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;">Llega aprox.</div>
+          <div style="font-family:var(--display);font-size:40px;color:var(--gold);line-height:1;">{{ etaText }}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">A las {{ etaClock }}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:.92fr 1.1fr;gap:40px;align-items:start;">
+        <div>
+          <div style="display:flex;flex-direction:column;">
+            <sc-for list="{{ stages }}" as="st" hint-placeholder-count="5">
+              <div style="display:flex;gap:18px;">
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                  <div style="{{ st.dotStyle }}">{{ st.dotMark }}</div>
+                  <div style="{{ st.lineStyle }}"></div>
+                </div>
+                <div style="padding-bottom:30px;">
+                  <div style="{{ st.labelStyle }}">{{ st.label }}</div>
+                  <div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.5;">{{ st.desc }}</div>
+                  <div style="font-size:12px;color:var(--faint);margin-top:6px;">{{ st.time }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:6px;background:var(--card);">
+            <div style="width:54px;height:54px;border-radius:999px;background:linear-gradient(145deg,var(--card2),var(--bg));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;color:var(--gold);flex:none;">{{ courierInitial }}</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;color:var(--text);">{{ courierName }}</div>
+              <div style="font-size:12px;color:var(--faint);margin-top:3px;">{{ courierVehicle }} · ★ {{ courierRating }}</div>
+            </div>
+            <button style="background:transparent;border:1px solid var(--line);color:var(--gold);width:42px;height:42px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;" style-hover="border-color:var(--gold);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5l2-1 2 4-2 1.5a13 13 0 0 0 6 6L14 17l4 2-1 2a2 2 0 0 1-2 1A16 16 0 0 1 2 7a2 2 0 0 1 1-2z"/></svg></button>
+          </div>
+        </div>
+
+        <div style="position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,var(--card),var(--bg2));aspect-ratio:1/1;">
+          <svg viewBox="0 0 400 400" style="position:absolute;inset:0;width:100%;height:100%;">
+            <g stroke="var(--hair)" stroke-width="1" fill="none">
+              <path d="M0 90 H400 M0 200 H400 M0 310 H400 M70 0 V400 M180 0 V400 M300 0 V400"/>
+            </g>
+            <g stroke="rgba(255,255,255,.05)" stroke-width="6" fill="none" stroke-linecap="round">
+              <path d="M70 0 V400 M0 200 H400"/>
+            </g>
+            <path ref="{{ setBasePath }}" d="M64 330 C 120 300, 120 230, 180 210 S 280 170, 300 96 L 332 70" fill="none" stroke="var(--hair)" stroke-width="3" stroke-linecap="round"/>
+            <path ref="{{ setGoldPath }}" pathLength="1" d="M64 330 C 120 300, 120 230, 180 210 S 280 170, 300 96 L 332 70" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 1"/>
+            <g>
+              <rect x="54" y="320" width="20" height="20" rx="2" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+              <circle cx="332" cy="70" r="13" fill="none" stroke="var(--gold)" stroke-width="1.5" style="transform-origin:332px 70px;animation:noirPulse 2.4s ease-out infinite;"/>
+              <circle cx="332" cy="70" r="5" fill="var(--gold)"/>
+            </g>
+            <circle ref="{{ setDot }}" cx="64" cy="330" r="8" fill="var(--gold2)" stroke="var(--bg)" stroke-width="3"/>
+          </svg>
+          <div style="position:absolute;left:18px;bottom:18px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);">Cocina NOIR</div>
+          <div style="position:absolute;right:18px;top:18px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Tu mesa</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:34px;">
+        <button onClick="{{ goPedidos }}" style="background:transparent;border:1px solid var(--line);color:var(--text);font-family:var(--body);font-size:13px;letter-spacing:.04em;padding:13px 22px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="border-color:var(--gold);color:var(--gold);">Ver mis pedidos</button>
+        <button onClick="{{ goCocina }}" style="background:transparent;border:1px solid var(--line);color:var(--text);font-family:var(--body);font-size:13px;letter-spacing:.04em;padding:13px 22px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="border-color:var(--gold);color:var(--gold);">Ver preparación en cocina</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===================== PEDIDOS ===================== -->
+    <sc-if value="{{ isPedidos }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:920px;margin:0 auto;padding:42px 36px 90px;">
+      <h1 style="font-family:var(--display);font-weight:500;font-size:46px;line-height:1;margin:0 0 36px;color:var(--text);">Mis pedidos</h1>
+      <sc-for list="{{ orders }}" as="o" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:22px;padding:24px 26px;border:1px solid var(--hair);border-radius:var(--radius);margin-bottom:14px;background:var(--card);transition:.25s;" style-hover="border-color:var(--line);">
+          <div style="flex:none;text-align:center;width:58px;"><div style="font-family:var(--display);font-size:26px;color:var(--text);line-height:1;">{{ o.day }}</div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:4px;">{{ o.month }}</div></div>
+          <div style="width:1px;height:46px;background:var(--hair);flex:none;"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);">{{ o.id }}</span><span style="{{ o.statusStyle }}">{{ o.status }}</span></div>
+            <div style="font-size:15px;color:var(--text);line-height:1.4;">{{ o.summary }}</div>
+            <div style="font-size:12px;color:var(--faint);margin-top:4px;">{{ o.count }} productos</div>
+          </div>
+          <div style="font-family:var(--display);font-size:24px;color:var(--text);flex:none;">{{ o.totalFmt }}</div>
+          <button onClick="{{ o.onAction }}" style="flex:none;background:transparent;border:1px solid var(--line);color:var(--gold);font-family:var(--body);font-size:12.5px;letter-spacing:.03em;padding:11px 18px;border-radius:var(--radius);cursor:pointer;transition:.25s;" style-hover="background:var(--gold);color:#15120a;border-color:var(--gold);">{{ o.actionLabel }}</button>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ===================== COCINA ===================== -->
+    <sc-if value="{{ isCocina }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px 36px 80px;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:30px;gap:20px;flex-wrap:wrap;">
+        <div>
+          <h1 style="font-family:var(--display);font-weight:500;font-size:38px;line-height:1;margin:0 0 8px;color:var(--text);">Cola de preparación</h1>
+          <p style="font-size:14px;color:var(--muted);margin:0;">Toca un ticket para avanzarlo de estación. Tu pedido aparece destacado.</p>
+        </div>
+        <div style="display:flex;gap:24px;">
+          <div style="text-align:right;"><div style="font-family:var(--display);font-size:30px;color:var(--gold);line-height:1;">{{ ticketTotal }}</div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:5px;">En curso</div></div>
+          <div style="text-align:right;"><div style="font-family:var(--display);font-size:30px;color:var(--gold);line-height:1;">7</div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:5px;">Chefs activos</div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+        <sc-for list="{{ columns }}" as="col" hint-placeholder-count="4">
+          <div style="background:var(--bg2);border:1px solid var(--hair);border-radius:var(--radius);padding:14px;min-height:420px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:0 4px;">
+              <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);">{{ col.title }}</span>
+              <span style="font-size:12px;color:var(--faint);background:var(--card);border-radius:999px;padding:2px 9px;">{{ col.count }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ col.tickets }}" as="t" hint-placeholder-count="2">
+                <div onClick="{{ t.onAdvance }}" style="{{ t.style }}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+                    <span style="font-size:12px;letter-spacing:.1em;color:var(--gold);font-weight:600;">{{ t.code }}</span>
+                    <span style="font-size:11px;color:var(--faint);">{{ t.mins }}</span>
+                  </div>
+                  <div style="font-size:14px;color:var(--text);line-height:1.4;margin-bottom:9px;">{{ t.dish }}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--hair);padding-top:9px;">
+                    <span style="font-size:11.5px;color:var(--muted);">{{ t.customer }}</span>
+                    <span style="{{ t.tagStyle }}">{{ t.tag }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===================== REPARTOS ===================== -->
+    <sc-if value="{{ isRepartos }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px 36px 80px;">
+      <h1 style="font-family:var(--display);font-weight:500;font-size:38px;line-height:1;margin:0 0 30px;color:var(--text);">Gestión de repartos</h1>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:start;">
+        <div>
+          <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;">Flota</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{ couriers }}" as="cr" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--hair);border-radius:var(--radius);background:var(--card);">
+                <div style="width:46px;height:46px;border-radius:999px;background:linear-gradient(145deg,var(--card2),var(--bg));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;color:var(--gold);flex:none;">{{ cr.initial }}</div>
+                <div style="flex:1;"><div style="font-size:15px;color:var(--text);">{{ cr.name }}</div><div style="font-size:12px;color:var(--faint);margin-top:3px;">{{ cr.vehicle }} · {{ cr.zone }}</div></div>
+                <div style="text-align:right;"><span style="{{ cr.statusStyle }}">{{ cr.status }}</span><div style="font-size:12px;color:var(--muted);margin-top:6px;">{{ cr.detail }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,var(--card),var(--bg2));">
+          <div style="position:relative;aspect-ratio:4/3;">
+            <svg viewBox="0 0 400 300" style="position:absolute;inset:0;width:100%;height:100%;">
+              <g stroke="var(--hair)" stroke-width="1" fill="none"><path d="M0 70 H400 M0 150 H400 M0 230 H400 M90 0 V300 M200 0 V300 M310 0 V300"/></g>
+              <circle cx="200" cy="150" r="6" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+              <circle cx="200" cy="150" r="2.5" fill="var(--gold)"/>
+              <circle cx="110" cy="90" r="5" fill="var(--gold2)"/><circle cx="300" cy="120" r="5" fill="var(--gold2)"/><circle cx="150" cy="220" r="5" fill="var(--gold2)"/><circle cx="280" cy="230" r="5" fill="var(--muted)"/>
+              <path d="M200 150 L110 90 M200 150 L300 120 M200 150 L150 220" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+            </svg>
+            <div style="position:absolute;left:16px;top:16px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Bogotá · zona norte</div>
+          </div>
+          <div style="padding:20px;border-top:1px solid var(--hair);">
+            <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:14px;">Entregas activas</div>
+            <sc-for list="{{ activeDeliveries }}" as="d" hint-placeholder-count="3">
+              <div style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;"><span style="color:var(--text);">{{ d.code }} · {{ d.courier }}</span><span style="color:var(--gold);">{{ d.eta }}</span></div>
+                <div style="height:4px;background:var(--hair);border-radius:999px;overflow:hidden;"><div style="{{ d.barStyle }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;bottom:34px;z-index:120;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:15px 24px;border-radius:999px;font-size:14px;letter-spacing:.02em;box-shadow:0 24px 60px -24px rgba(0,0,0,.9);animation:noirToast .4s cubic-bezier(.2,.7,.2,1) both;display:flex;align-items:center;gap:10px;">
+      <span style="width:7px;height:7px;border-radius:999px;background:var(--gold);"></span>{{ toast }}
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;obsidian&quot;,&quot;esmeralda&quot;],&quot;default&quot;:&quot;obsidian&quot;,&quot;tsType&quot;:&quot;\&quot;obsidian\&quot; | \&quot;esmeralda\&quot;&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.THEMES = {
+      obsidian: {
+        '--bg':'#0A0A0C','--bg2':'#101013','--card':'#15151A','--card2':'#1B1B21',
+        '--hair':'rgba(255,255,255,.08)','--line':'rgba(201,162,75,.20)',
+        '--gold':'#C9A24B','--gold2':'#E6CB85','--text':'#ECE7DC','--muted':'#9C968A','--faint':'#615C53',
+        '--display':"'Cormorant Garamond'",'--body':"'Hanken Grotesk'",'--radius':'5px'
+      },
+      esmeralda: {
+        '--bg':'#05110C','--bg2':'#091A12','--card':'#0B2118','--card2':'#0E281D',
+        '--hair':'rgba(160,210,180,.10)','--line':'rgba(201,178,126,.30)',
+        '--gold':'#CDB781','--gold2':'#ECDDB0','--text':'#E6EFE7','--muted':'#83998A','--faint':'#4C6155',
+        '--display':"'Bodoni Moda'",'--body':"'Hanken Grotesk'",'--radius':'0px'
+      }
+    };
+    this.PRODUCTS = [
+      { id:'p1', name:'Caviar de Esturión del Pacífico', cat:'Caviar', price:520000, unit:'/ 50 g', origin:'Acuicultura · Pacífico', region:'Valle del Magdalena, Pacífico', format:'Lata 50 g', keep:'0–4 °C', img:'assets/raw-01.png',
+        desc:'El primer caviar colombiano de altura: granos firmes color ámbar, criados en aguas frías del Pacífico y curados al método Malossol. Final largo a nuez y mantequilla.',
+        pairing:'Blinis tibios, crème fraîche y un espumoso brut de altura.' },
+      { id:'p2', name:'Café Geisha de Nariño', cat:'Café', price:185000, unit:'/ 250 g', origin:'Lote de subasta · Nariño', region:'Buesaco, Nariño', format:'Grano 250 g', keep:'Hermético, fresco', img:'assets/raw-02.png',
+        desc:'Microlote ganador de subasta, fermentación natural extendida. Taza floral y delicada con jazmín, bergamota y un dulzor a panela.',
+        pairing:'Método filtrado en V60 para revelar todo su perfil floral.' },
+      { id:'p3', name:'Bombones de Cacao de Tumaco', cat:'Dulce', price:95000, unit:'/ estuche', origin:'Cacao fino de aroma · Tumaco', region:'Tumaco, Nariño', format:'Estuche 12 ud.', keep:'16–18 °C', img:'assets/raw-03.png',
+        desc:'Ganache de cacao fino de aroma del Pacífico, monovarietal. Notas a fruta roja, flores y un final limpio y prolongado.',
+        pairing:'Un café de origen o un ron añejo de Cartagena.' },
+      { id:'p4', name:'Langostinos Jumbo del Pacífico', cat:'Mar', price:165000, unit:'/ 500 g', origin:'Bahía Solano · Chocó', region:'Bahía Solano, Chocó', format:'Bandeja 500 g', keep:'Congelado · -18 °C', img:'assets/raw-04.png',
+        desc:'Langostinos salvajes capturados de forma artesanal en el Pacífico chocoano. Carne firme y dulce, de calibre excepcional.',
+        pairing:'A la plancha con mantequilla de ajo y un blanco fresco.' },
+      { id:'p5', name:'Lomo de Wagyu Colombiano', cat:'Carnes', price:285000, unit:'/ 300 g', origin:'Ganadería de altura · Boyacá', region:'Altiplano, Boyacá', format:'Corte 300 g', keep:'2–4 °C', img:'assets/raw-05.png',
+        desc:'Wagyu criado en los pastos fríos del altiplano boyacense. Marmoleo intenso que se funde en el paladar, de sabor profundo y untuoso.',
+        pairing:'Sellado a fuego alto, sal en escamas y un tinto con cuerpo.' },
+      { id:'p6', name:'Queso Paipa Madurado', cat:'Quesos', price:88000, unit:'/ 250 g', origin:'Denominación de origen · Boyacá', region:'Paipa, Boyacá', format:'Porción 250 g', keep:'4–8 °C', img:'assets/raw-06.png',
+        desc:'El único queso colombiano con denominación de origen, madurado más de un año. Corteza natural, pasta firme y un perfil a frutos secos y mantequilla.',
+        pairing:'Pan de masa madre, miel de la sabana y un vino blanco seco.' },
+      { id:'p7', name:'Ron Dictador 20 Años', cat:'Licores', price:340000, unit:'/ botella', origin:'Reserva · Cartagena', region:'Cartagena de Indias', format:'Botella 70 cl', keep:'Ambiente, vertical', img:'assets/raw-07.png',
+        desc:'Ron de solera envejecido hasta 20 años en barricas de roble. Aromas a caramelo, café tostado y vainilla, con un final sedoso y especiado.',
+        pairing:'Solo, con hielo en piedra, o con un chocolate de Tumaco.' },
+      { id:'p8', name:'Selección de Frutas Exóticas', cat:'Frutas', price:120000, unit:'/ canasta', origin:'Gulupa · mangostino · lulo', region:'Cosecha del día · Colombia', format:'Canasta surtida', keep:'4–8 °C', img:'assets/raw-08.png',
+        desc:'Canasta de frutas exóticas seleccionadas en su punto: gulupa, mangostino, lulo, granadilla y uchuva. Cosecha del día de pequeños productores.',
+        pairing:'Al natural, en cóctel de autor o con burrata fresca.' },
+      { id:'p9', name:'Miel de Abeja Angelita', cat:'Dulce', price:72000, unit:'/ 200 ml', origin:'Abeja nativa sin aguijón · Andes', region:'Bosque andino, Colombia', format:'Frasco 200 ml', keep:'Ambiente seco', img:'assets/raw-09.png',
+        desc:'Miel rara de abeja angelita, nativa y sin aguijón. Textura líquida, acidez sutil y un perfil floral y cítrico irrepetible.',
+        pairing:'Sobre queso paipa, en infusiones o a cucharadas.' }
+    ];
+    this.SLOTS = ['18:00 – 19:00','19:00 – 20:00','20:00 – 21:00','21:00 – 22:00'];
+    this.STAGE_LABELS = ['Pedido confirmado','En preparación','Empaquetando en frío','En reparto','Entregado'];
+    this.STAGE_DESC = ['Hemos recibido tu pedido y los productos están reservados.','Nuestros chefs preparan y verifican cada producto.','Sellado al vacío y embalado con acumuladores de frío.','Tu repartidor está en camino hacia tu mesa.','¡Que aproveche! Tu pedido ha llegado.'];
+    this.STAGE_OFFSETS = [0,8,18,24,40];
+    this.HISTORY = [
+      { id:'NR-2287', day:'12', month:'jun', status:'Entregado', summary:'Caviar del Pacífico · Café Geisha de Nariño', count:3, total:723000 },
+      { id:'NR-2241', day:'04', month:'jun', status:'Entregado', summary:'Ron Dictador 20 Años · Lomo de Wagyu', count:2, total:643000 },
+      { id:'NR-2190', day:'27', month:'may', status:'Entregado', summary:'Langostinos del Pacífico · Bombones de Tumaco · Frutas', count:4, total:398000 }
+    ];
+    this.BASE_TICKETS = [
+      { id:'t1', code:'NR-2310', dish:'Langostinos del Pacífico · Mantequilla de ajo', customer:'A. Holguín', mins:'hace 2 min', col:0 },
+      { id:'t2', code:'NR-2309', dish:'Lomo de Wagyu · Sal en escamas', customer:'M. Sáenz', mins:'hace 6 min', col:0 },
+      { id:'t3', code:'NR-2307', dish:'Caviar del Pacífico · Blinis', customer:'L. Restrepo', mins:'hace 9 min', col:1 },
+      { id:'t4', code:'NR-2305', dish:'Queso Paipa · Miel de angelita', customer:'R. Char', mins:'hace 12 min', col:1 },
+      { id:'t5', code:'NR-2302', dish:'Café Geisha · Bombones de Tumaco', customer:'D. Echavarría', mins:'hace 15 min', col:2 },
+      { id:'t6', code:'NR-2298', dish:'Frutas exóticas · Burrata fresca', customer:'S. Gaviria', mins:'hace 19 min', col:3 }
+    ];
+    this.COURIERS = [
+      { initial:'M', name:'Mateo Restrepo', vehicle:'Furgón refrigerado', zone:'Chicó', status:'En ruta', detail:'2 entregas' },
+      { initial:'V', name:'Valentina O.', vehicle:'Moto eléctrica', zone:'Rosales', status:'En ruta', detail:'1 entrega' },
+      { initial:'J', name:'Julián M.', vehicle:'Furgón refrigerado', zone:'Usaquén', status:'Disponible', detail:'En base' },
+      { initial:'N', name:'Natalia G.', vehicle:'Moto eléctrica', zone:'La Cabrera', status:'Disponible', detail:'En base' }
+    ];
+    this.ACTIVE_DELIVERIES = [
+      { code:'NR-2306', courier:'Mateo Restrepo', eta:'8 min', pct:72 },
+      { code:'NR-2304', courier:'Valentina O.', eta:'14 min', pct:45 },
+      { code:'NR-2301', courier:'Mateo Restrepo', eta:'21 min', pct:22 }
+    ];
+
+    this.state = {
+      screen:'mercado', theme: (props.theme || 'obsidian'),
+      cat:'Todo', cart:[], selectedId:null, qty:1,
+      order:null, progress:0, slot:'19:00 – 20:00', toast:null,
+      tickets: this.BASE_TICKETS.map(t => ({...t}))
+    };
+
+    ['go','goMercado','goPedidos','goCocina','goRepartos','goCart',
+     'setRoot','setGridAnchor','scrollGrid','setBasePath','setGoldPath','setDot',
+     'incQty','decQty','addSelected','openOscietra','placeOrder','advanceTicket','closeToast']
+      .forEach(m => { this[m] = this[m].bind(this); });
+  }
+
+  componentDidMount() {
+    try {
+      const s = JSON.parse(localStorage.getItem('noir_state') || '{}');
+      const patch = {};
+      if (Array.isArray(s.cart)) patch.cart = s.cart;
+      if (s.theme && this.THEMES[s.theme] && !this.props.theme) patch.theme = s.theme;
+      if (s.order) { patch.order = s.order; patch.progress = typeof s.progress === 'number' ? s.progress : 0; }
+      if (s.slot) patch.slot = s.slot;
+      if (Object.keys(patch).length) this.setState(patch);
+    } catch(e) {}
+    this.applyTheme();
+    this.timer = setInterval(() => {
+      this.setState(st => {
+        if (st.order && st.progress < 1) return { progress: Math.min(1, st.progress + 0.012) };
+        return null;
+      }, this.persist);
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  componentDidUpdate() {
+    if (this.props.theme && this.props.theme !== this.state.theme && this.props.theme !== this._lastProp) {
+      this._lastProp = this.props.theme;
+      this.setState({ theme: this.props.theme });
+    }
+    this.applyTheme();
+    this.updateCourier();
+  }
+
+  persist = () => {
+    try {
+      localStorage.setItem('noir_state', JSON.stringify({
+        cart: this.state.cart, theme: this.state.theme,
+        order: this.state.order, progress: this.state.progress, slot: this.state.slot
+      }));
+    } catch(e) {}
+  };
+
+  applyTheme() {
+    const t = this.THEMES[this.state.theme] || this.THEMES.obsidian;
+    if (this.root) Object.entries(t).forEach(([k,v]) => this.root.style.setProperty(k, v));
+  }
+  setRoot(el) { if (el) { this.root = el; this.applyTheme(); } }
+  setGridAnchor(el) { this.gridAnchor = el; }
+  setBasePath(el) { this.basePath = el; }
+  setGoldPath(el) { this.goldPath = el; }
+  setDot(el) { this.dot = el; }
+
+  scrollGrid() { if (this.gridAnchor) window.scrollTo({ top: this.gridAnchor.offsetTop - 80, behavior:'smooth' }); }
+
+  updateCourier() {
+    if (!this.basePath || !this.dot) return;
+    let len; try { len = this.basePath.getTotalLength(); } catch(e) { return; }
+    const rp = Math.max(0, Math.min(1, (this.state.progress - 0.60) / 0.35));
+    const pt = this.basePath.getPointAtLength(len * rp);
+    this.dot.setAttribute('cx', pt.x); this.dot.setAttribute('cy', pt.y);
+    if (this.goldPath) this.goldPath.style.strokeDasharray = rp + ' 1';
+  }
+
+  go(screen) { this.setState({ screen }); window.scrollTo({ top:0 }); }
+  goMercado() { this.go('mercado'); }
+  goPedidos() { this.go('pedidos'); }
+  goCocina() { this.go('cocina'); }
+  goRepartos() { this.go('repartos'); }
+  goCart() { this.go('carrito'); }
+
+  setTheme(theme) { this.setState({ theme }, () => { this.applyTheme(); this.persist(); }); }
+
+  openProduct(id) { this.setState({ selectedId:id, qty:1, screen:'producto' }); window.scrollTo({ top:0 }); }
+  openOscietra() { this.openProduct('p1'); }
+
+  incQty() { this.setState(s => ({ qty: s.qty + 1 })); }
+  decQty() { this.setState(s => ({ qty: Math.max(1, s.qty - 1) })); }
+
+  addToCart(id, qty) {
+    this.setState(s => {
+      const cart = s.cart.map(c => ({...c}));
+      const ex = cart.find(c => c.id === id);
+      if (ex) ex.qty += qty; else cart.push({ id, qty });
+      return { cart };
+    }, this.persist);
+    const p = this.PRODUCTS.find(x => x.id === id);
+    this.toast(p ? p.name + ' · añadido al carrito' : 'Añadido al carrito');
+  }
+  addSelected() { this.addToCart(this.state.selectedId, this.state.qty); }
+
+  changeQty(id, delta) {
+    this.setState(s => {
+      let cart = s.cart.map(c => ({...c}));
+      const ex = cart.find(c => c.id === id);
+      if (ex) ex.qty += delta;
+      cart = cart.filter(c => c.qty > 0);
+      return { cart };
+    }, this.persist);
+  }
+  removeItem(id) { this.setState(s => ({ cart: s.cart.filter(c => c.id !== id) }), this.persist); }
+
+  setSlot(slot) { this.setState({ slot }, this.persist); }
+
+  placeOrder() {
+    if (!this.state.cart.length) return;
+    const items = this.state.cart.map(c => ({...c}));
+    const total = this.cartTotal() + 18000;
+    const order = { id:'NR-' + (2310 + Math.floor(Math.random()*60)), items, total, placedAt: Date.now(), slot: this.state.slot };
+    this.setState({ order, progress:0, cart:[], screen:'seguimiento' }, this.persist);
+    window.scrollTo({ top:0 });
+    this.toast('Pedido confirmado · preparando tu mesa');
+  }
+
+  reorder(label) { this.toast(label + ' · productos añadidos al carrito'); }
+  trackActive() { this.go('seguimiento'); }
+
+  advanceTicket(id) {
+    this.setState(s => ({ tickets: s.tickets.map(t => t.id === id ? {...t, col: Math.min(3, t.col + 1)} : t) }));
+  }
+
+  toast(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._toast);
+    this._toast = setTimeout(() => this.setState({ toast:null }), 2600);
+  }
+  closeToast() { this.setState({ toast:null }); }
+
+  cartTotal() { return this.state.cart.reduce((a,c) => { const p = this.PRODUCTS.find(x=>x.id===c.id); return a + (p?p.price:0)*c.qty; }, 0); }
+
+  eur(n) { return n.toLocaleString('es-CO',{ style:'currency', currency:'COP', minimumFractionDigits:0, maximumFractionDigits:0 }); }
+  initialOf(name) { return (name||'·').trim().charAt(0).toUpperCase(); }
+  stageIndex(p) { if (p>=1) return 4; if (p>=0.60) return 3; if (p>=0.45) return 2; if (p>=0.15) return 1; return 0; }
+  fmtClock(ms) { return new Date(ms).toLocaleTimeString('es-ES',{ hour:'2-digit', minute:'2-digit' }); }
+
+  renderVals() {
+    const S = this.state;
+    const navLink = (active) => `font-family:var(--body);font-size:14px;letter-spacing:.04em;background:transparent;border:none;cursor:pointer;padding:4px 0;transition:.25s;border-bottom:1px solid ${active?'var(--gold)':'transparent'};color:${active?'var(--gold)':'var(--muted)'};`;
+    const themeOpt = (active) => `font-family:var(--body);font-size:11px;letter-spacing:.08em;border:none;cursor:pointer;padding:7px 13px;border-radius:999px;transition:.25s;background:${active?'var(--gold)':'transparent'};color:${active?'#15120a':'var(--faint)'};font-weight:${active?600:400};`;
+
+    // products
+    const cat = S.cat;
+    const products = this.PRODUCTS
+      .filter(p => cat === 'Todo' || p.cat === cat)
+      .map(p => ({ ...p, initial: this.initialOf(p.name), priceFmt: this.eur(p.price),
+        onOpen: () => this.openProduct(p.id), onAdd: (e) => { e.stopPropagation(); this.addToCart(p.id, 1); } }));
+
+    const catNames = ['Todo', ...Array.from(new Set(this.PRODUCTS.map(p => p.cat)))];
+    const cats = catNames.map(label => ({ label, style:
+      `font-family:var(--body);font-size:12.5px;letter-spacing:.03em;cursor:pointer;padding:9px 16px;border-radius:999px;transition:.25s;background:transparent;border:1px solid ${cat===label?'var(--gold)':'var(--hair)'};color:${cat===label?'var(--gold)':'var(--muted)'};`,
+      onClick: () => this.setState({ cat: label }) }));
+
+    // selected
+    const sp = this.PRODUCTS.find(p => p.id === S.selectedId) || this.PRODUCTS[0];
+    const sel = { ...sp, initial: this.initialOf(sp.name), priceFmt: this.eur(sp.price) };
+    const selLineFmt = this.eur(sp.price * S.qty);
+
+    // cart
+    const cartItems = S.cart.map(c => {
+      const p = this.PRODUCTS.find(x => x.id === c.id) || {};
+      return { ...p, qty: c.qty, initial: this.initialOf(p.name), priceFmt: this.eur(p.price||0), lineFmt: this.eur((p.price||0)*c.qty),
+        onInc: () => this.changeQty(c.id, 1), onDec: () => this.changeQty(c.id, -1), onRemove: () => this.removeItem(c.id) };
+    });
+    const subtotal = this.cartTotal();
+    const shipping = 18000;
+    const slots = this.SLOTS.map(label => ({ label, style:
+      `font-family:var(--body);font-size:12.5px;cursor:pointer;padding:11px 8px;border-radius:var(--radius);transition:.25s;text-align:center;background:transparent;border:1px solid ${S.slot===label?'var(--gold)':'var(--hair)'};color:${S.slot===label?'var(--gold)':'var(--muted)'};`,
+      onClick: () => this.setSlot(label) }));
+
+    // tracking
+    const idx = this.stageIndex(S.progress);
+    const placedAt = S.order ? S.order.placedAt : Date.now();
+    const stages = this.STAGE_LABELS.map((label,i) => {
+      const done = i < idx, current = i === idx;
+      const dotBg = done ? 'var(--gold)' : current ? 'transparent' : 'transparent';
+      const dotBorder = (done||current) ? 'var(--gold)' : 'var(--hair)';
+      const dotColor = done ? '#15120a' : 'var(--gold)';
+      return { label, desc: this.STAGE_DESC[i], time: this.fmtClock(placedAt + this.STAGE_OFFSETS[i]*60000),
+        dotMark: done ? '✓' : '',
+        dotStyle: `width:30px;height:30px;border-radius:999px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:${dotBg};border:1.5px solid ${dotBorder};color:${dotColor};${current?'box-shadow:0 0 0 5px rgba(201,162,75,.12);':''}`,
+        lineStyle: `width:1.5px;flex:1;min-height:26px;background:${done?'var(--gold)':'var(--hair)'};`,
+        labelStyle: `font-family:var(--display);font-size:21px;line-height:1.1;color:${(done||current)?'var(--text)':'var(--faint)'};` };
+    });
+    const etaMin = Math.max(0, Math.round((1 - S.progress) * 40));
+    const etaText = S.progress >= 1 ? 'Entregado' : (etaMin <= 1 ? 'Casi listo' : etaMin + ' min');
+    const etaClock = this.fmtClock(placedAt + 40*60000);
+
+    // history
+    const orders = [];
+    if (S.order) {
+      const oIdx = this.stageIndex(S.progress);
+      orders.push({ id: S.order.id, day: this.fmtClock(S.order.placedAt).split(':')[0]?'Hoy':'Hoy', month:'', summary: S.order.items.map(it => (this.PRODUCTS.find(p=>p.id===it.id)||{}).name).filter(Boolean).join(' · '),
+        count: S.order.items.reduce((a,it)=>a+it.qty,0), totalFmt: this.eur(S.order.total),
+        status: this.STAGE_LABELS[oIdx], statusStyle: `font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);`,
+        actionLabel: oIdx>=4 ? 'Repetir' : 'Seguir', onAction: () => oIdx>=4 ? this.reorder('Pedido') : this.trackActive() });
+    }
+    this.HISTORY.forEach(o => orders.push({ ...o, totalFmt: this.eur(o.total),
+      statusStyle: `font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--hair);color:var(--muted);`,
+      actionLabel:'Repetir', onAction: () => this.reorder(o.id) }));
+    // fix day/month for active order entry
+    if (S.order) { orders[0].day = 'Hoy'; orders[0].month = ''; }
+
+    // kitchen columns (+ active order ticket)
+    const colTitles = ['Recibidos','En fogones','Emplatado','Listo para reparto'];
+    let allTickets = S.tickets.map(t => ({ ...t, tag: 'En cola', mine:false }));
+    if (S.order && S.progress < 1 && idx >= 1) {
+      const myCol = idx === 1 ? 1 : idx === 2 ? 2 : 3;
+      const myDish = S.order.items.map(it => (this.PRODUCTS.find(p=>p.id===it.id)||{}).name).filter(Boolean).slice(0,2).join(' · ');
+      allTickets = [{ id:'mine', code:S.order.id, dish:myDish, customer:'Tu pedido', mins:'en curso', col:myCol, tag:'Tuyo', mine:true }, ...allTickets];
+    }
+    const columns = colTitles.map((title,ci) => {
+      const tk = allTickets.filter(t => t.col === ci).map(t => ({ ...t,
+        style: `border:1px solid ${t.mine?'var(--gold)':'var(--hair)'};border-radius:var(--radius);padding:14px;background:${t.mine?'var(--card2)':'var(--card)'};cursor:${t.mine?'default':'pointer'};transition:.25s;${t.mine?'box-shadow:0 0 0 4px rgba(201,162,75,.08);':''}`,
+        tagStyle: `font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid ${t.mine?'var(--gold)':'var(--hair)'};color:${t.mine?'var(--gold)':'var(--faint)'};`,
+        onAdvance: t.mine ? (()=>{}) : (() => this.advanceTicket(t.id)) }));
+      return { title, count: tk.length, tickets: tk };
+    });
+    const ticketTotal = allTickets.length;
+
+    // delivery
+    const couriers = this.COURIERS.map(c => ({ ...c,
+      statusStyle: `display:inline-block;white-space:nowrap;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid ${c.status==='En ruta'?'var(--gold)':'var(--hair)'};color:${c.status==='En ruta'?'var(--gold)':'var(--muted)'};` }));
+    const activeDeliveries = this.ACTIVE_DELIVERIES.map(d => ({ ...d,
+      barStyle: `height:100%;width:${d.pct}%;background:var(--gold);` }));
+
+    const screen = S.screen;
+    const isOps = screen === 'cocina' || screen === 'repartos';
+
+    return {
+      screen, theme: S.theme,
+      isMercado: screen==='mercado', isProducto: screen==='producto', isCarrito: screen==='carrito',
+      isSeguimiento: screen==='seguimiento', isPedidos: screen==='pedidos', isCocina: screen==='cocina', isRepartos: screen==='repartos',
+      isOps, showCustomerBar: !isOps,
+      hasCart: S.cart.length > 0, cartEmpty: S.cart.length === 0, cartCount: S.cart.reduce((a,c)=>a+c.qty,0),
+
+      navMercadoStyle: navLink(screen==='mercado'),
+      navPedidosStyle: navLink(screen==='pedidos'),
+      navCocinaStyle: navLink(screen==='cocina'),
+      navRepartosStyle: navLink(screen==='repartos'),
+      themeObsStyle: themeOpt(S.theme==='obsidian'),
+      themeEsmStyle: themeOpt(S.theme==='esmeralda'),
+      themeObsidian: () => this.setTheme('obsidian'),
+      themeEsmeralda: () => this.setTheme('esmeralda'),
+
+      goMercado:this.goMercado, goPedidos:this.goPedidos, goCocina:this.goCocina, goRepartos:this.goRepartos, goCart:this.goCart,
+      setRoot:this.setRoot, setGridAnchor:this.setGridAnchor, scrollGrid:this.scrollGrid, openOscietra:this.openOscietra,
+      setBasePath:this.setBasePath, setGoldPath:this.setGoldPath, setDot:this.setDot,
+
+      cats, products, sel, qty:S.qty, selLineFmt, incQty:this.incQty, decQty:this.decQty, addSelected:this.addSelected,
+
+      cartItems, subtotalFmt:this.eur(subtotal), shippingFmt:this.eur(shipping), totalFmt:this.eur(subtotal+shipping),
+      slots, placeOrder:this.placeOrder,
+
+      orderId: S.order ? S.order.id : '—', stageHeadline: this.STAGE_LABELS[idx], stages, etaText, etaClock,
+      courierInitial:'M', courierName:'Mateo Restrepo', courierVehicle:'Furgón refrigerado', courierRating:'4.98',
+
+      orders,
+      columns, ticketTotal,
+      couriers, activeDeliveries,
+
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
